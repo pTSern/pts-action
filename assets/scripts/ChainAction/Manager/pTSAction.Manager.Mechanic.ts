@@ -3,8 +3,9 @@ import { _decorator, Node, tween, Tween } from "cc";
 import { pTSAction_Manager_Base } from "./pTSAction.Manager.Base";
 import { pTSAction_Mechanic_Base } from "../Base/pTSAction.Mechanic.Base";
 import { editor_property } from "db://pts-core/scripts/utils/pClass";
-import { pTSAction_Mechanic_Execution_Base } from "../Base/pTSAction.Mechanic.Execution.Base";
-import { pGlobal } from "db://pts-core/scripts/utils";
+import { pConst, pGlobal } from "db://pts-core/scripts/utils";
+import { pTSAction_Mechanic_Executor } from "../Base/pTSAction.Mechanic.Executor";
+import { CCClass } from "cc";
 
 const { ccclass, property  } = _decorator
 
@@ -18,8 +19,9 @@ export class pTSAction_Manager_Mechanic extends pTSAction_Manager_Base<pTSAction
     @property({ type: Node })
     target: Node = null;
 
-    @property({ type: pTSAction_Mechanic_Execution_Base })
-    execution: pTSAction_Mechanic_Execution_Base = null;
+    @property({ type: pConst.ENUM })
+    executor: string = ""
+    protected _executor: pTSAction_Mechanic_Executor = null;
 
     @property({ })
     recalculation: boolean = false;
@@ -34,8 +36,12 @@ export class pTSAction_Manager_Mechanic extends pTSAction_Manager_Base<pTSAction
     @editor_property()
     protected _executing: boolean = false;
 
+    focus() {
+        CCClass.Attr.setClassAttr(this, "executor", 'enumList', pTSAction_Mechanic_Executor.enums())
+    }
+
     execute() {
-        this.recalculation && ( this._tween = this.execution.generate(this._tween, this._contents, this.uuid) );
+        this.recalculation && ( this._tween = this._executor.generate(this._tween, this._contents, this.uuid) );
 
         this._tween?.start();
         this.logger && pGlobal.log({ group: "pTSAction-Manager", level: "DEV" }, `[pTSAction_Manager_Mechanic] >> Execute >>`, this.uuid, this._tween);
@@ -43,7 +49,8 @@ export class pTSAction_Manager_Mechanic extends pTSAction_Manager_Base<pTSAction
 
     protected async _init() {
         this._tween = tween(this.target);
-        this._tween = this.execution.generate(this._tween, this._contents, this.uuid);
+        this._executor = pTSAction_Mechanic_Executor.get(this.executor);
+        this._tween = this._executor.generate(this._tween, this._contents, this.uuid);
         this._tween.call( () => {
             this._executing = false;
             this.emit('onComplete', this);
@@ -56,6 +63,6 @@ export class pTSAction_Manager_Mechanic extends pTSAction_Manager_Base<pTSAction
     }
 
     protected _released(): void {
-        this.execution.release(this.uuid);
+        //this.execution.release(this.uuid);
     }
 }

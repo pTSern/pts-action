@@ -36,6 +36,7 @@ export abstract class pTSAction_Manager_Base<_TList extends pTSAsset<any>, _I ex
 
     }
 
+    abstract focus(): void
     protected abstract _init(origin: Node): Promise<void>
     protected abstract _stop(): void
     protected abstract _released(): void

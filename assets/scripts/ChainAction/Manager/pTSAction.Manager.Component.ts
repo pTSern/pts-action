@@ -31,6 +31,11 @@ export class pTSAction_Manager_Component extends Component implements Event_Awai
     @editor_property(pAsync.Task)
     protected _task: pAsync.Task = pAsync.Task.create();
 
+    onFocusInEditor(): void {
+        this.condition.focus();
+        this.mechanic.focus();
+    }
+
     protected onLoad(): void {
         if(EDITOR && EDITOR_NOT_IN_PREVIEW) return;
 

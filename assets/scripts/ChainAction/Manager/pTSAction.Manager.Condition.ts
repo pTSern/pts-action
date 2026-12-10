@@ -2,9 +2,10 @@ import { _decorator, CCInteger, Node } from "cc";
 import { pTSAction_Condition_Base } from "../Base/pTSAction.Condition.Base";
 import { pTSAction_Manager_Base } from "./pTSAction.Manager.Base";
 import { editor_property } from "db://pts-core/scripts/utils/pClass";
-import { pTSAction_Condition_Condition_Base } from "../Base/pTSAction.Condition.Condition.Base";
 import { pTSAction_Condition_Looper_Base } from "../Base/pTSAction.Condition.Looper.Base";
-import { pClass, pGlobal } from "db://pts-core/scripts/utils";
+import { pClass, pConst, pGlobal } from "db://pts-core/scripts/utils";
+import { pTSAction_Condition_Conditioner } from "../Base/pTSAction.Condition.Conditioner";
+import { CCClass } from "cc";
 
 const { ccclass, property  } = _decorator
 
@@ -15,8 +16,9 @@ interface _I {
 @ccclass('pTSAction_Manager_Condition')
 export class pTSAction_Manager_Condition extends pTSAction_Manager_Base<pTSAction_Condition_Base, _I> {
 
-    @property({ type: pTSAction_Condition_Condition_Base })
-    condition: pTSAction_Condition_Condition_Base = null;
+    @property({ type: pConst.ENUM })
+    conditioner: string = ""
+    protected _conditioner: pTSAction_Condition_Conditioner = null
 
     @property({ min: 0, type: CCInteger })
     loop: number = 1
@@ -38,7 +40,12 @@ export class pTSAction_Manager_Condition extends pTSAction_Manager_Base<pTSActio
     protected _map: Map<string, boolean> = new Map();
     protected _ticks: pFlex.IBinder[] = []
 
+    focus(): void {
+        CCClass.Attr.setClassAttr(this, 'conditioner', 'enumList', pTSAction_Condition_Conditioner.enums())
+    }
+
     protected async _init(origin: Node) {
+        this._conditioner = pTSAction_Condition_Conditioner.get(this.conditioner);
         this._check = this.intMaxRunTime > 0 ? () => this._runtime < this.intMaxRunTime : () => true
 
         const _promises = this._contents.map(async _content => {
@@ -58,7 +65,7 @@ export class pTSAction_Manager_Condition extends pTSAction_Manager_Base<pTSActio
         if(!_content) return;
 
         this._map.set(_content.uuid, true);
-        this.condition.check(this._map) && this._ready();
+        this._conditioner.check(this._map) && this._ready();
     }
 
     protected _ready() {
